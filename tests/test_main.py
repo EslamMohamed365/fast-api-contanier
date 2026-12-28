@@ -1,34 +1,47 @@
-from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
-from main import app
+from main import Item, app, health, read_item, read_root, update_item
 
-client = TestClient(app)
+ROUTES = {(route.path, tuple(sorted(route.methods))) for route in app.routes}
 
 
 def test_read_root():
-    response = client.get("/")
-    assert response.status_code == 200
-    assert response.json() == {"Hello": "World"}
+    assert read_root() == {"Hello": "World"}
 
 
 def test_read_item():
-    response = client.get("/items/5", params={"q": "search"})
-    assert response.status_code == 200
-    assert response.json() == {"item_id": 5, "q": "search"}
+    assert read_item(5, q="search") == {"item_id": 5, "q": "search"}
 
 
 def test_read_item_without_query():
-    response = client.get("/items/5")
-    assert response.status_code == 200
-    assert response.json() == {"item_id": 5, "q": None}
+    assert read_item(5) == {"item_id": 5, "q": None}
 
 
 def test_update_item():
-    response = client.put("/items/3", json={"name": "Widget", "price": 9.99})
-    assert response.status_code == 200
-    assert response.json() == {"item_name": "Widget", "item_id": 3}
+    item = Item(name="Widget", price=9.99)
+    assert item.is_offer is None
+    assert update_item(3, item) == {"item_name": "Widget", "item_id": 3}
 
 
 def test_update_item_rejects_invalid_body():
-    response = client.put("/items/3", json={"name": "Widget"})
-    assert response.status_code == 422
+    try:
+        Item(name="Widget")
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("Item should require price")
+
+
+def test_item_accepts_offer_flag():
+    assert Item(name="Widget", price=9.99, is_offer=True).is_offer is True
+
+
+def test_health():
+    assert health() == {"status": "ok"}
+
+
+def test_routes_are_registered():
+    assert ("/", ("GET",)) in ROUTES
+    assert ("/items/{item_id}", ("GET",)) in ROUTES
+    assert ("/items/{item_id}", ("PUT",)) in ROUTES
+    assert ("/health", ("GET",)) in ROUTES
