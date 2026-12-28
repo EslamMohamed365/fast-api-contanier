@@ -27,7 +27,7 @@ jobs:
       - name: formating
         run: ruff format --check --diff .
       - name: check types
-        run: uv check --locked .
+        run: uv check --locked
       - name: Run pytest
         uses: pavelzw/pytest-action@510c5e90c360a185039bea56ce8b3e7e51a16507 # v2.2.0
         with:
