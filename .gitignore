@@ -1,6 +1,8 @@
 */__pycache__
 *.pyc
 .agents
-.env
+.env*
 .venv
 */.pytest_cache
+docs
+*./.ruff_cache
