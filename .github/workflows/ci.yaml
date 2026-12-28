@@ -17,21 +17,15 @@ jobs:
       - name: setup-uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: install depends
-        run: uv sync --frozen --no-dev
-      - name: Install ruff without running check or format
-        uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
-        with:
-          args: "--version"
+        run: uv sync --frozen
       - name: Linting
-        run: ruff check --output-format=github .
+        run: uv run ruff check --output-format=github .
       - name: formating
-        run: ruff format --check --diff .
+        run: uv run ruff format --check --diff .
       - name: check types
         run: uv check --locked
       - name: Run pytest
-        uses: pavelzw/pytest-action@510c5e90c360a185039bea56ce8b3e7e51a16507 # v2.2.0
-        with:
-          custom-arguments: "-q"
+        run: uv run pytest -q
       - name: Login to Docker Hub
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
