@@ -1,8 +1,13 @@
+from fastapi.routing import APIRoute
 from pydantic import ValidationError
 
 from main import Item, app, health, read_item, read_root, update_item
 
-ROUTES = {(route.path, tuple(sorted(route.methods))) for route in app.routes}
+ROUTES = {
+    (route.path, tuple(sorted(route.methods or ())))
+    for route in app.routes
+    if isinstance(route, APIRoute)
+}
 
 
 def test_read_root():
@@ -25,7 +30,7 @@ def test_update_item():
 
 def test_update_item_rejects_invalid_body():
     try:
-        Item(name="Widget")
+        Item.model_validate({"name": "Widget"})
     except ValidationError:
         pass
     else:
