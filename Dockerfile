@@ -7,4 +7,4 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 COPY --chown=1001:1001 main.py .
 USER 1001:1001
-CMD [".venv/bin/fastapi","run","main.py","--host","0.0.0.0","--port","8080" ]
+CMD [".venv/bin/uvicorn","main:app","--host","0.0.0.0","--port","8080" ]
