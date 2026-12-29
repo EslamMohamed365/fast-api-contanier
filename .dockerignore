@@ -1,9 +1,12 @@
 .venv
 .env*
-*/__pycache__
 .git
+*/__pycache__
+*/.ruff_cache
 */.pytest_cache
-.github
 *.pyc
+__pycache__
+.ruff_cache
+.pytest_cache
+.github
 docs
-*./.ruff_cache
