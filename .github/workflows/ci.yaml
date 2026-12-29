@@ -17,7 +17,7 @@ jobs:
       - name: setup-uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: install depends
-        run: uv sync --frozen --no-build --locked
+        run: uv sync --frozen --no-build
       - name: Linting
         run: uv run --locked --no-build ruff check --output-format=github .
       - name: formating
